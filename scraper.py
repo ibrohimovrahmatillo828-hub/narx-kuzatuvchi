@@ -1,6 +1,7 @@
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
+from selenium.common.exceptions import TimeoutException
 from datetime import datetime
 from openpyxl import Workbook, load_workbook
 import os
@@ -21,9 +22,14 @@ def brauzer_och():
 
 def narx_ol(driver, url):
     driver.get(url)
-    matn = WebDriverWait(driver, 30).until(
-        lambda d: d.find_element(By.CSS_SELECTOR, NARX_SELEKTOR).text.strip()
-    )
+    try:
+        matn = WebDriverWait(driver, 30).until(
+            lambda d: d.find_element(By.CSS_SELECTOR, NARX_SELEKTOR).text.strip()
+        )
+    except TimeoutException:
+        # Sahifa nima ko'rsatganini xabarga qo'shamiz: masalan, sayt bloklagan bo'lsa
+        sahifa = driver.find_element(By.TAG_NAME, "body").text[:200]
+        raise TimeoutException(f"{url} da narx topilmadi. Sarlavha: {driver.title!r}. Sahifa: {sahifa!r}")
     narx = matn.replace(",", "")
     narx = float(narx)
     return narx
