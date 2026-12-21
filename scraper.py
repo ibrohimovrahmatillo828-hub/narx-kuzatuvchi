@@ -12,9 +12,8 @@ EXCEL_FAYL = "narxlar.xlsx"
 
 def brauzer_och():
     options = webdriver.ChromeOptions()
-    # Headless rejim ishlatilmaydi: Investing.com unga 403 qaytaradi. GitHub Actions'da Chrome virtual ekranda (xvfb-run) ishlaydi
-    options.add_argument("--no-sandbox")
-    options.add_argument("--disable-dev-shm-usage")
+    # Headless rejim ishlatilmaydi: Investing.com unga 403 qaytaradi. Oyna ekrandan tashqarida ochiladi, ishga xalaqit bermaydi
+    options.add_argument("--window-position=-2400,-2400")
     options.add_argument("--blink-settings=imagesEnabled=false")
     options.page_load_strategy = "eager"
     return webdriver.Chrome(options=options)

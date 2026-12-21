@@ -10,26 +10,31 @@ A single web page that tracks the daily prices of two materials from Investing.c
 ## Features
 
 - Parses both pages with Selenium and Chrome.
-- A cron job (GitHub Actions) fetches new prices every 30 minutes and keeps the full history in `narxlar.xlsx`.
+- A scheduled job (Windows Task Scheduler) fetches new prices every 30 minutes and keeps the full history in `narxlar.xlsx`.
 - The web page shows the current price of each material, the last fetch time and the 10 latest records.
 - **Excel yuklab olish** ("Download as Excel") button downloads the whole history.
 
 ## How it works
 
 ```
-GitHub Actions (cron, every 30 min)        Render (web page)
-  scraper.py -> narxlar.xlsx -> repo  ->  app.py reads narxlar.xlsx -> browser
+Task Scheduler, every 30 min                     Render (web page)
+  yangilash.ps1: scraper.py -> narxlar.xlsx -> GitHub -> app.py -> browser
 ```
 
 | File | Purpose |
 |---|---|
 | `scraper.py` | Opens each page, waits for the price element `[data-test="instrument-price-last"]`, reads the price and appends a row to `narxlar.xlsx` |
-| `.github/workflows/narxlar.yml` | Cron job: runs `scraper.py` and commits the updated `narxlar.xlsx` |
+| `yangilash.ps1` | Runs `scraper.py` and pushes the updated `narxlar.xlsx` to this repository. Task Scheduler starts it every 30 minutes |
 | `app.py` | Flask app: the main page `/` and the Excel download `/yuklab-olish`. Reads `narxlar.xlsx` from this repository |
 | `templates/index.html` | The page layout |
 | `Dockerfile` | Runs the Flask app with gunicorn on Render |
 
-Why the scraper does not run on the web server: Investing.com is a heavy page, and Chrome needs more than the 512 MB of memory that Render's free plan offers. GitHub Actions runners have enough memory and Chrome preinstalled. Investing.com also returns 403 to headless Chrome, so the scraper runs a normal Chrome window on a virtual display (`xvfb-run`).
+### Why the scraper runs on a local computer
+
+- Investing.com is protected by Cloudflare. It returns 403 to headless Chrome and shows a bot check ("Just a moment...") to cloud servers such as GitHub Actions runners, so the scraper runs a normal Chrome window from a regular connection.
+- Chrome needs more than the 512 MB of memory that Render's free plan offers, so the web server only shows the data.
+
+The trade-off: prices are updated while the computer is on. The page always shows when the latest prices were fetched.
 
 ## Run locally
 
@@ -41,7 +46,15 @@ python scraper.py   # fetch prices into narxlar.xlsx
 python app.py       # web page at http://127.0.0.1:5000
 ```
 
-The local web page shows the data from this GitHub repository.
+The web page shows the data from this GitHub repository.
+
+### Schedule the updates (Windows)
+
+```powershell
+$a = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$PWD\yangilash.ps1`""
+$t = New-ScheduledTaskTrigger -Once -At (Get-Date) -RepetitionInterval (New-TimeSpan -Minutes 30)
+Register-ScheduledTask -TaskName "Narx kuzatuvchi" -Action $a -Trigger $t
+```
 
 ## Deploy (Render)
 
@@ -52,5 +65,4 @@ The local web page shows the data from this GitHub repository.
 ## Notes
 
 - **PVC data:** Investing.com marks the PVC page as "Closed" and shows historical data, so its price may not change between fetches. The app records exactly what the page shows.
-- **Schedule:** GitHub may start scheduled jobs a few minutes late. The job can also be started by hand from the Actions tab (Run workflow).
-- **Free plan:** the Render service sleeps after 15 minutes without visits, so the first visit can take about a minute. Price collection does not depend on it.
+- **Free plan:** the Render service sleeps after 15 minutes without visits, so the first visit can take about a minute.
