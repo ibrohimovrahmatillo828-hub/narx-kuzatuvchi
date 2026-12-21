@@ -10,21 +10,21 @@ A single web page that tracks the daily prices of two materials from Investing.c
 ## Features
 
 - Parses both pages with Selenium and Chrome.
-- A scheduled job (Windows Task Scheduler) fetches new prices every 30 minutes and keeps the full history in `narxlar.xlsx`.
+- A scheduled job (Windows Task Scheduler) fetches new prices every hour and keeps the full history in `narxlar.xlsx`.
 - The web page shows the current price of each material, the last fetch time and the 10 latest records.
 - **Excel yuklab olish** ("Download as Excel") button downloads the whole history.
 
 ## How it works
 
 ```
-Task Scheduler, every 30 min                     Render (web page)
+Task Scheduler, every hour                       Render (web page)
   yangilash.ps1: scraper.py -> narxlar.xlsx -> GitHub -> app.py -> browser
 ```
 
 | File | Purpose |
 |---|---|
 | `scraper.py` | Opens each page, waits for the price element `[data-test="instrument-price-last"]`, reads the price and appends a row to `narxlar.xlsx` |
-| `yangilash.ps1` | Runs `scraper.py` and pushes the updated `narxlar.xlsx` to this repository. Task Scheduler starts it every 30 minutes |
+| `yangilash.ps1` | Runs `scraper.py` and pushes the updated `narxlar.xlsx` to this repository. Task Scheduler starts it every hour |
 | `app.py` | Flask app: the main page `/` and the Excel download `/yuklab-olish`. Reads `narxlar.xlsx` from this repository |
 | `templates/index.html` | The page layout |
 | `Dockerfile` | Runs the Flask app with gunicorn on Render |
@@ -52,7 +52,7 @@ The web page shows the data from this GitHub repository.
 
 ```powershell
 $a = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$PWD\yangilash.ps1`""
-$t = New-ScheduledTaskTrigger -Once -At (Get-Date) -RepetitionInterval (New-TimeSpan -Minutes 30)
+$t = New-ScheduledTaskTrigger -Once -At (Get-Date) -RepetitionInterval (New-TimeSpan -Hours 1)
 Register-ScheduledTask -TaskName "Narx kuzatuvchi" -Action $a -Trigger $t
 ```
 

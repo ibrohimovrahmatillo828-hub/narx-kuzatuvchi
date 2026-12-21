@@ -1,4 +1,4 @@
-# Narxlarni oladi va narxlar.xlsx ni GitHub'ga yuklaydi. Windows Task Scheduler uni har 30 daqiqada ishga tushiradi
+# Narxlarni oladi va narxlar.xlsx ni GitHub'ga yuklaydi. Windows Task Scheduler uni har soatda ishga tushiradi
 Set-Location $PSScriptRoot
 "=== $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') ===" | Out-File yangilash.log -Append -Encoding utf8
 
