@@ -7,3 +7,6 @@ if ($LASTEXITCODE -ne 0) { exit 1 }
 git add narxlar.xlsx
 git commit --quiet -m "Narxlar yangilandi" 2>&1 | Out-File $log -Append -Encoding utf8
 git push --quiet 2>&1 | Out-File $log -Append -Encoding utf8
+
+
+
