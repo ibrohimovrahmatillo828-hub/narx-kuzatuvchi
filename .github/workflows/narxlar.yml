@@ -1,8 +1,6 @@
 name: Narxlarni yangilash
 
 on:
-  schedule:
-    - cron: "*/30 * * * *"
   workflow_dispatch:
 
 permissions:
