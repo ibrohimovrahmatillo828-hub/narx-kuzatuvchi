@@ -15,8 +15,15 @@ def brauzer_och():
     # Headless rejim ishlatilmaydi: Investing.com unga 403 qaytaradi. Serverda oddiy Chrome virtual ekranda (Xvfb) ishlaydi
     options.add_argument("--no-sandbox")
     options.add_argument("--disable-dev-shm-usage")  
-    options.add_argument("--blink-settings=imagesEnabled=false")  
-    options.page_load_strategy = "eager"              
+    options.add_argument("--blink-settings=imagesEnabled=false")
+    # Kam xotira uchun (Render bepul tarifi 512 MB): reklama oynalari alohida jarayon ochmasin
+    options.add_argument("--disable-features=site-per-process,IsolateOrigins")
+    options.add_argument("--renderer-process-limit=1")
+    options.add_argument("--disable-gpu")
+    options.add_argument("--disable-extensions")
+    options.add_argument("--js-flags=--max-old-space-size=256")
+    options.add_argument("--window-size=1280,800")
+    options.page_load_strategy = "eager"
     if os.path.exists("/usr/bin/chromium"):
         options.binary_location = "/usr/bin/chromium"
         return webdriver.Chrome(options=options, service=Service("/usr/bin/chromedriver"))
